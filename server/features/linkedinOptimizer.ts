@@ -3,6 +3,7 @@ import { z } from "zod";
 import { invokeLLM } from "../_core/llm";
 import { invokeGroqJSON } from "../_core/groq";
 import { getUserLinkedinProfile, createLinkedinProfile, updateLinkedinProfile } from "../db";
+import { createUserNotification, recordActivityEvent } from "../engagement";
 
 export const linkedinOptimizerRouter = router({
   analyze: protectedProcedure
@@ -46,6 +47,21 @@ export const linkedinOptimizerRouter = router({
           analysis: JSON.stringify(analysis),
           recommendations: JSON.stringify(recommendations),
         });
+
+        await Promise.all([
+          recordActivityEvent(ctx.user.id, "linkedin_analyzed", {
+            profileId,
+            hasHeadline: Boolean(input.headline),
+            hasSummary: Boolean(input.summary),
+            hasExperience: Boolean(input.experience),
+          }),
+          createUserNotification({
+            userId: ctx.user.id,
+            title: "LinkedIn optimization is ready",
+            message: "Your profile score and recruiter-focused recommendations are ready to review.",
+            type: "linkedin",
+          }),
+        ]);
 
         return {
           success: true,

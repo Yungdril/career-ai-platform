@@ -3,6 +3,7 @@ import { z } from "zod";
 import { invokeLLM } from "../_core/llm";
 import { invokeGroqJSON } from "../_core/groq";
 import { createInterview, updateInterview } from "../db";
+import { createUserNotification, recordActivityEvent } from "../engagement";
 
 export const interviewPrepRouter = router({
   generateQuestions: protectedProcedure
@@ -37,6 +38,20 @@ export const interviewPrepRouter = router({
           });
         }
 
+        await Promise.all([
+          recordActivityEvent(ctx.user.id, "interview_started", {
+            interviewId,
+            jobRole: input.jobRole,
+            industry: input.industry,
+          }),
+          createUserNotification({
+            userId: ctx.user.id,
+            title: "Interview practice is ready",
+            message: `Your ${input.jobRole} practice questions are ready. Answer them when you are ready for feedback.`,
+            type: "interview",
+          }),
+        ]);
+
         return {
           success: true,
           interviewId,
@@ -60,7 +75,7 @@ export const interviewPrepRouter = router({
         ),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       try {
         // Generate AI feedback on answers (using OpenAI for quality)
         const feedback = await generateInterviewFeedback(input.responses);
@@ -71,6 +86,19 @@ export const interviewPrepRouter = router({
           feedback: JSON.stringify(feedback),
           status: "completed",
         });
+
+        await Promise.all([
+          recordActivityEvent(ctx.user.id, "interview_completed", {
+            interviewId: input.interviewId,
+            answerCount: input.responses.length,
+          }),
+          createUserNotification({
+            userId: ctx.user.id,
+            title: "Interview feedback is ready",
+            message: "Review your answer-by-answer coaching and overall performance summary to improve your next practice round.",
+            type: "interview",
+          }),
+        ]);
 
         return {
           success: true,

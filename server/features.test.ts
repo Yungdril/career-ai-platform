@@ -3,6 +3,10 @@ import { resumeAnalyzerRouter } from "./features/resumeAnalyzer";
 import { interviewPrepRouter } from "./features/interviewPrep";
 import { linkedinOptimizerRouter } from "./features/linkedinOptimizer";
 import { profileRouter } from "./features/profileRoutes";
+import { feedbackRouter } from "./features/feedbackRoutes";
+import { adminRouter } from "./features/adminRoutes";
+import { notificationRouter } from "./features/notificationRoutes";
+import { activityRouter } from "./features/activityRoutes";
 
 // Mock context
 const mockContext = {
@@ -53,6 +57,7 @@ describe("LinkedIn Optimizer Feature", () => {
 describe("Profile onboarding", () => {
   it("exposes profile completion, update, and retrieval procedures", () => {
     expect(profileRouter._def.procedures.completeProfile).toBeDefined();
+    expect(profileRouter._def.procedures.completeTutorial).toBeDefined();
     expect(profileRouter._def.procedures.updateProfile).toBeDefined();
     expect(profileRouter._def.procedures.getProfile).toBeDefined();
   });
@@ -60,6 +65,36 @@ describe("Profile onboarding", () => {
   it("registers validation for the career fields used by onboarding", () => {
     const updateProfile = profileRouter._def.procedures.updateProfile;
     expect((updateProfile as any)._def.inputs[0]).toBeDefined();
+  });
+});
+
+describe("Feedback and admin workflows", () => {
+  it("registers authenticated feedback submission", () => {
+    expect(feedbackRouter._def.procedures.submit).toBeDefined();
+    expect((feedbackRouter._def.procedures.submit as any)._def.inputs[0]).toBeDefined();
+  });
+
+  it("registers admin overview, feedback, and role procedures", () => {
+    expect(adminRouter._def.procedures.overview).toBeDefined();
+    expect(adminRouter._def.procedures.listFeedback).toBeDefined();
+    expect(adminRouter._def.procedures.deleteFeedback).toBeDefined();
+    expect(adminRouter._def.procedures.listUsers).toBeDefined();
+    expect(adminRouter._def.procedures.updateUserRole).toBeDefined();
+  });
+
+  it("registers user notification and activity procedures", () => {
+    expect(notificationRouter._def.procedures.create).toBeDefined();
+    expect(notificationRouter._def.procedures.list).toBeDefined();
+    expect(notificationRouter._def.procedures.unreadCount).toBeDefined();
+    expect(notificationRouter._def.procedures.markRead).toBeDefined();
+    expect(notificationRouter._def.procedures.markAllRead).toBeDefined();
+    expect(activityRouter._def.procedures.record).toBeDefined();
+    expect(activityRouter._def.procedures.recent).toBeDefined();
+  });
+
+  it("blocks non-admin callers before executing admin analytics queries", async () => {
+    const caller = adminRouter.createCaller(mockContext as any);
+    await expect(caller.overview()).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });
 

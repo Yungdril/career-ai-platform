@@ -4,6 +4,7 @@ import { protectedProcedure, router } from "../_core/trpc";
 import { eq } from "drizzle-orm";
 import { getDb } from "../db";
 import { users, subscriptions } from "../../drizzle/schema";
+import { createUserNotification, recordActivityEvent } from "../engagement";
 
 export const profileRouter = router({
   /**
@@ -32,6 +33,21 @@ export const profileRouter = router({
           })
           .where(eq(users.id, ctx.user.id));
 
+        await Promise.all([
+          recordActivityEvent(ctx.user.id, "onboarding_completed", {
+            stage: "career_profile",
+            targetJobRole: input.targetJobRole,
+            experienceLevel: input.experienceLevel,
+            industry: input.industry,
+          }),
+          createUserNotification({
+            userId: ctx.user.id,
+            title: "Your Hirix profile is ready",
+            message: "Complete the quick guided tour to see how Resume Analyzer, Interview Prep, and LinkedIn Optimizer work together.",
+            type: "onboarding",
+          }),
+        ]);
+
         return {
           success: true,
           message: "Profile completed successfully",
@@ -43,6 +59,26 @@ export const profileRouter = router({
         });
       }
     }),
+
+  completeTutorial: protectedProcedure.mutation(async ({ ctx }) => {
+    try {
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+
+      await db
+        .update(users)
+        .set({ onboardingTutorialCompleted: true })
+        .where(eq(users.id, ctx.user.id));
+
+      await recordActivityEvent(ctx.user.id, "onboarding_completed", { stage: "guided_tutorial" });
+      return { success: true, message: "Guided tour completed" };
+    } catch (error) {
+      throw new TRPCError({
+        code: "INTERNAL_SERVER_ERROR",
+        message: error instanceof Error ? error.message : "Tutorial completion failed",
+      });
+    }
+  }),
 
   updateProfile: protectedProcedure
     .input(
@@ -106,6 +142,7 @@ export const profileRouter = router({
         experienceLevel: profile[0].experienceLevel,
         industry: profile[0].industry,
         profileCompleted: profile[0].profileCompleted,
+        onboardingTutorialCompleted: profile[0].onboardingTutorialCompleted,
         emailVerified: profile[0].emailVerified,
       };
     } catch (error) {

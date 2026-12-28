@@ -24,6 +24,10 @@ import { linkedinOptimizerRouter } from "./features/linkedinOptimizer";
 import { authRouter } from "./features/authRoutes";
 import { profileRouter } from "./features/profileRoutes";
 import { historyRouter } from "./features/historyRoutes";
+import { feedbackRouter } from "./features/feedbackRoutes";
+import { adminRouter } from "./features/adminRoutes";
+import { notificationRouter } from "./features/notificationRoutes";
+import { activityRouter } from "./features/activityRoutes";
 
 export const appRouter = router({
   system: systemRouter,
@@ -41,6 +45,10 @@ export const appRouter = router({
 
   profile: profileRouter,
   history: historyRouter,
+  feedback: feedbackRouter,
+  notifications: notificationRouter,
+  activity: activityRouter,
+  admin: adminRouter,
   linkedinOptimizer: linkedinOptimizerRouter,
   resumeAnalyzer: resumeAnalyzerRouter,
   interviewPrep: interviewPrepRouter,

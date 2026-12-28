@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `onboardingTutorialCompleted` boolean DEFAULT false NOT NULL;

@@ -4,6 +4,7 @@ import { invokeLLM } from "../_core/llm";
 import { storagePut } from "../storage";
 import { createResume } from "../db";
 import * as pdfjsLib from "pdfjs-dist";
+import { createUserNotification, recordActivityEvent } from "../engagement";
 
 export const resumeAnalyzerRouter = router({
   uploadAndAnalyze: protectedProcedure
@@ -62,6 +63,19 @@ export const resumeAnalyzerRouter = router({
           atsScore: analysis.atsScore,
         });
 
+        await Promise.all([
+          recordActivityEvent(ctx.user.id, "resume_analyzed", {
+            fileName: input.fileName,
+            atsScore: analysis.atsScore,
+          }),
+          createUserNotification({
+            userId: ctx.user.id,
+            title: "Resume analysis complete",
+            message: `Your ${input.fileName} analysis is ready. Review your ATS score and next-step recommendations.`,
+            type: "resume",
+          }),
+        ]);
+
         return {
           success: true,
           score: analysis.atsScore,
@@ -88,12 +102,21 @@ export const resumeAnalyzerRouter = router({
         }),
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ input, ctx }) => {
       try {
         const improvedResume = await rewriteResumeWithAI(
           input.originalContent,
           input.analysis
         );
+        await Promise.all([
+          recordActivityEvent(ctx.user.id, "resume_rewritten"),
+          createUserNotification({
+            userId: ctx.user.id,
+            title: "Your resume rewrite is ready",
+            message: "Download the improved version or use it as a starting point for your next application.",
+            type: "resume",
+          }),
+        ]);
         return {
           success: true,
           improvedResume,

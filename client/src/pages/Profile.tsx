@@ -41,7 +41,7 @@ export default function Profile() {
       navigate("/");
       return;
     }
-    if (profileQuery.data && !profileQuery.data.profileCompleted) navigate("/onboarding");
+    if (profileQuery.data && (!profileQuery.data.profileCompleted || !profileQuery.data.onboardingTutorialCompleted)) navigate("/onboarding");
   }, [isAuthenticated, loading, navigate, profileQuery.data]);
 
   useEffect(() => {

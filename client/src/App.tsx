@@ -11,6 +11,8 @@ import InterviewPrep from "./pages/InterviewPrep";
 import LinkedinOptimizer from "./pages/LinkedinOptimizer";
 import Profile from "./pages/Profile";
 import Onboarding from "./pages/Onboarding";
+import Feedback from "./pages/Feedback";
+import AdminDashboard from "./pages/AdminDashboard";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -23,6 +25,8 @@ function Router() {
       <Route path="/linkedin-optimizer" component={LinkedinOptimizer} />
       <Route path="/profile" component={Profile} />
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/feedback" component={Feedback} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

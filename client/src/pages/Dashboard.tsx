@@ -13,14 +13,23 @@ export default function Dashboard() {
   const profileQuery = trpc.profile.getProfile.useQuery(undefined, {
     enabled: isAuthenticated,
   });
+  const recordActivity = trpc.activity.record.useMutation();
 
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/");
-    } else if (profileQuery.data && !profileQuery.data.profileCompleted) {
+    } else if (profileQuery.data && (!profileQuery.data.profileCompleted || !profileQuery.data.onboardingTutorialCompleted)) {
       navigate("/onboarding");
     }
   }, [isAuthenticated, navigate, profileQuery.data]);
+
+  useEffect(() => {
+    if (profileQuery.data?.profileCompleted && profileQuery.data.onboardingTutorialCompleted) {
+      recordActivity.mutate({ eventType: "dashboard_viewed" });
+    }
+    // Record once per profile load; the dashboard query is the stable session boundary.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileQuery.data?.id]);
 
   if (!isAuthenticated) return null;
   if (profileQuery.isLoading) {

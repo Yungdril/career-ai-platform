@@ -22,6 +22,20 @@
       "when": 1780513752193,
       "tag": "0002_nebulous_maria_hill",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1798429127735,
+      "tag": "0003_spicy_micromacro",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1798429209779,
+      "tag": "0004_unknown_loners",
+      "breakpoints": true
     }
   ]
 }

@@ -4,10 +4,10 @@
 - [x] Verify Google Search Console verification file and canonical Hirix URLs are present and consistent
 - [x] Audit automatic onboarding redirects for first-time users from Dashboard and Profile
 - [x] Integrate Profile page with persisted onboarding completion data and save flow
-- [ ] Replace admin reload-based mutations with tRPC cache invalidation and reliable feedback deletion
-- [ ] Add owner/user operational notification paths without exposing secrets
+- [x] Replace admin reload-based mutations with tRPC cache invalidation and reliable feedback deletion
+- [x] Add owner/user operational notification paths without exposing secrets
 - [x] Run typecheck, tests, build, and preview smoke checks
-- [ ] Save a checkpoint with the completed changes
+- [x] Save a checkpoint with the completed changes
 
 ## Phase 1: Project Setup
 - [x] Initialize web project with db, server, user features
@@ -88,10 +88,10 @@
 - [ ] Progress dashboard with improvement metrics
 
 ## Phase 11: User Engagement Features
-- [ ] Create onboarding tutorial for new users
+- [x] Build onboarding tutorial for new users
 - [ ] Add empty states with helpful guidance
-- [ ] Build progress visualization
-- [ ] Implement notification system
+- [x] Build progress visualization
+- [x] Implement persisted notification system with unread/read state
 - [ ] Add email reminders for feature usage
 
 ## Phase 12: Monetization Features
@@ -102,11 +102,11 @@
 - [ ] Implement feature access control by tier
 
 ## Phase 13: Credibility & Analytics
-- [ ] Build admin dashboard
-- [ ] Implement user analytics tracking
-- [ ] Add engagement metrics
-- [ ] Create feedback collection system
-- [ ] Build user management interface
+- [x] Build admin dashboard
+- [x] Implement persisted user activity analytics tracking
+- [x] Add onboarding, active-user, feature-usage, and recent-activity metrics
+- [x] Create feedback collection system
+- [x] Build user management interface
 
 ## Phase 14: Scalability & Reliability
 - [ ] Implement rate limiting
