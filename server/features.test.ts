@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { resumeAnalyzerRouter } from "./features/resumeAnalyzer";
 import { interviewPrepRouter } from "./features/interviewPrep";
 import { linkedinOptimizerRouter } from "./features/linkedinOptimizer";
+import { profileRouter } from "./features/profileRoutes";
 
 // Mock context
 const mockContext = {
@@ -46,6 +47,19 @@ describe("LinkedIn Optimizer Feature", () => {
   it("should have analyze mutation", () => {
     const analyze = linkedinOptimizerRouter._def.procedures.analyze;
     expect(analyze).toBeDefined();
+  });
+});
+
+describe("Profile onboarding", () => {
+  it("exposes profile completion, update, and retrieval procedures", () => {
+    expect(profileRouter._def.procedures.completeProfile).toBeDefined();
+    expect(profileRouter._def.procedures.updateProfile).toBeDefined();
+    expect(profileRouter._def.procedures.getProfile).toBeDefined();
+  });
+
+  it("registers validation for the career fields used by onboarding", () => {
+    const updateProfile = profileRouter._def.procedures.updateProfile;
+    expect((updateProfile as any)._def.inputs[0]).toBeDefined();
   });
 });
 

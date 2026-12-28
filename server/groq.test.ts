@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { invokeGroq } from "./_core/groq";
 
-describe("Groq API Integration", () => {
+describe.skipIf(process.env.RUN_LIVE_GROQ_TESTS !== "true")("Groq API Integration", () => {
   it("should successfully call Groq API with valid key", async () => {
     try {
       const response = await invokeGroq({

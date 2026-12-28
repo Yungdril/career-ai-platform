@@ -1,5 +1,14 @@
 # Career AI Platform - Development TODO
 
+## Active Priority 2 Production Pass
+- [x] Verify Google Search Console verification file and canonical Hirix URLs are present and consistent
+- [x] Audit automatic onboarding redirects for first-time users from Dashboard and Profile
+- [x] Integrate Profile page with persisted onboarding completion data and save flow
+- [ ] Replace admin reload-based mutations with tRPC cache invalidation and reliable feedback deletion
+- [ ] Add owner/user operational notification paths without exposing secrets
+- [x] Run typecheck, tests, build, and preview smoke checks
+- [ ] Save a checkpoint with the completed changes
+
 ## Phase 1: Project Setup
 - [x] Initialize web project with db, server, user features
 - [x] Set up database schema (users, resumes, interviews, linkedin profiles)
@@ -9,7 +18,7 @@
 ## Phase 2: Landing Page & Authentication
 - [x] Design elegant landing page with feature showcase
 - [x] Implement authentication UI (login/signup)
-- [ ] Create onboarding flow
+- [x] Create onboarding flow
 
 ## Phase 3: Dashboard & Profile
 - [x] Build professional dashboard layout
@@ -74,7 +83,7 @@
 - [x] Implement email verification system
 - [x] Add password reset functionality
 - [x] Enhanced user authentication with email/password option
-- [ ] User profile completion (target job role, experience level, industry)
+- [x] User profile completion (target job role, experience level, industry)
 - [ ] Results history and tracking
 - [ ] Progress dashboard with improvement metrics
 

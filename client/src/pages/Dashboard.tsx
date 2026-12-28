@@ -4,15 +4,39 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { FileText, Briefcase, Linkedin, ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
+import { useEffect } from "react";
+import { trpc } from "@/lib/trpc";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
+  const profileQuery = trpc.profile.getProfile.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
 
-  if (!isAuthenticated) {
-    navigate("/");
-    return null;
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/");
+    } else if (profileQuery.data && !profileQuery.data.profileCompleted) {
+      navigate("/onboarding");
+    }
+  }, [isAuthenticated, navigate, profileQuery.data]);
+
+  if (!isAuthenticated) return null;
+  if (profileQuery.isLoading) {
+    return <div className="flex min-h-screen items-center justify-center text-muted-foreground">Loading your workspace...</div>;
   }
+  if (profileQuery.isError || !profileQuery.data) {
+    return (
+      <DashboardLayout>
+        <Card className="mx-auto max-w-xl border-destructive/30">
+          <CardHeader><CardTitle>We could not load your career profile</CardTitle><CardDescription>Refresh the profile data to continue to your dashboard.</CardDescription></CardHeader>
+          <CardContent><Button onClick={() => profileQuery.refetch()} disabled={profileQuery.isFetching}>Retry</Button></CardContent>
+        </Card>
+      </DashboardLayout>
+    );
+  }
+  if (!profileQuery.data.profileCompleted) return null;
 
   const tools = [
     {

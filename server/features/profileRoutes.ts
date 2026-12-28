@@ -44,6 +44,42 @@ export const profileRouter = router({
       }
     }),
 
+  updateProfile: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().trim().min(2, "Name must be at least 2 characters").optional(),
+        email: z.string().trim().email("Enter a valid email address").optional(),
+        targetJobRole: z.string().trim().min(2, "Job role is required"),
+        experienceLevel: z.enum(["entry", "mid", "senior", "lead"]),
+        industry: z.string().trim().min(2, "Industry is required"),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      try {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+
+        await db
+          .update(users)
+          .set({
+            name: input.name,
+            email: input.email,
+            targetJobRole: input.targetJobRole,
+            experienceLevel: input.experienceLevel,
+            industry: input.industry,
+            profileCompleted: true,
+          })
+          .where(eq(users.id, ctx.user.id));
+
+        return { success: true, message: "Profile updated successfully" };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: error instanceof Error ? error.message : "Profile update failed",
+        });
+      }
+    }),
+
   /**
    * Get user profile
    */
